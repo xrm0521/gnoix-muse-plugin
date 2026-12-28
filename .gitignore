@@ -1,0 +1,6 @@
+Gnoix/
+DerivedData/
+*.xcodeproj
+muse.gnoixplugin/
+muse.gnoixplugin.zip
+.DS_Store
