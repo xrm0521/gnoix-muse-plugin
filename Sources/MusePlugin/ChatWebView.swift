@@ -34,7 +34,14 @@ final class ChatWebStore: NSObject, ObservableObject, WKNavigationDelegate {
             "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 
         progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { [weak self] view, _ in
-            Task { @MainActor in self?.progress = view.estimatedProgress }
+            let value = view.estimatedProgress
+            Task { @MainActor in
+                guard let self else { return }
+                // 节流：变化太小不发布，避免频繁重绘拖慢点击响应
+                if value >= 1 || abs(value - self.progress) > 0.03 {
+                    self.progress = value
+                }
+            }
         }
 
         loadHome()
