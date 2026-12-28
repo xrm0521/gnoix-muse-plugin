@@ -1,0 +1,1 @@
+{"apiVersion":1,"author":"Tentacion","binaryPath":"MusePlugin.framework/MusePlugin","details":"Muse Gnoix 插件：打开就能在 Gnoix 里跟 Muse 聊天。WebView 壳加载 muse.ai，登录自己的 Muse 账号即可，登录状态持久保存。","entryClass":"MusePluginEntry","id":"muse","minIOSVersion":"16.0","name":"Muse","version":"0.1.0"}
