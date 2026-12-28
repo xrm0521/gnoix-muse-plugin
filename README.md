@@ -44,3 +44,5 @@
 
 非官方插件，与 Muse / Meta 无关；只是把 muse.ai 装进 Gnoix 的壳。
 请只登录你自己的账号。
+
+<!-- rebuild trigger 2026-12-28: previous run cancelled in queue -->
