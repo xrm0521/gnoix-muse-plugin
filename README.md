@@ -46,3 +46,5 @@
 请只登录你自己的账号。
 
 <!-- rebuild trigger 2026-12-28: previous run cancelled in queue -->
+
+<!-- UI 修订版构建 -->
