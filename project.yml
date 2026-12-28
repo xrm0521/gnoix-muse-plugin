@@ -1,0 +1,47 @@
+# Muse Gnoix 插件工程（XcodeGen 生成，结构与文析插件一致）
+# - GnoixPluginKit 必须 BUILD_LIBRARY_FOR_DISTRIBUTION=YES，否则 dlopen 符号找不到。
+# - 插件 target 必须显式 info.path 给 Info.plist。
+# - CI 会把 oilycn/Gnoix 克隆到 ./Gnoix 提供 PluginKit 源码；本地构建同理。
+name: MusePlugin
+
+packages:
+  Kingfisher:
+    url: https://github.com/onevcat/Kingfisher.git
+    from: 8.5.0
+
+targets:
+  GnoixPluginKit:
+    type: framework
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - Gnoix/PluginKit/Contract
+      - Gnoix/PluginKit/Plugin
+    dependencies:
+      - package: Kingfisher
+    settings:
+      PRODUCT_NAME: GnoixPluginKit
+      PRODUCT_BUNDLE_IDENTIFIER: com.gnoix.GnoixPluginKit
+      SWIFT_VERSION: "5.0"
+      DEFINES_MODULE: "YES"
+      BUILD_LIBRARY_FOR_DISTRIBUTION: "YES"
+      CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES: "YES"
+      CLANG_WARN_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES: "NO"
+      OTHER_LDFLAGS: $(inherited) -lz
+
+  MusePlugin:
+    type: framework
+    platform: iOS
+    deploymentTarget: "16.0"
+    info:
+      path: Info.plist
+    sources:
+      - Sources/MusePlugin
+    dependencies:
+      - target: GnoixPluginKit
+    settings:
+      PRODUCT_NAME: MusePlugin
+      PRODUCT_BUNDLE_IDENTIFIER: com.tentacion.MusePlugin
+      SWIFT_VERSION: "5.0"
+      DEFINES_MODULE: "YES"
+      OTHER_LDFLAGS: $(inherited) -lz -lsqlite3
