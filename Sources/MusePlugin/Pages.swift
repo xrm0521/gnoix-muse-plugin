@@ -136,7 +136,7 @@ struct QuickPage: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 110)   // 避开悬浮按钮和宿主底部栏
+            .padding(.bottom, 72)    // 避开右下角小按钮
         }
     }
 
@@ -199,7 +199,7 @@ struct SettingsPage: View {
                 .museCard()
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 110)
+            .padding(.bottom, 72)
         }
         .alert("清除登录缓存？", isPresented: $confirmClear) {
             Button("取消", role: .cancel) {}
