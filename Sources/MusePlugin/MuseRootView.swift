@@ -27,7 +27,9 @@ struct MuseRootView: View {
     @State private var page: MusePage
     @State private var menuOpen = false
     @State private var toast: String?
-    @StateObject private var store = ChatWebStore.shared
+    // 不用 @StateObject 订阅 store：WebView 加载进度频繁更新会让整页重绘、点击不跟手。
+    // 进度只在 ChatPage 内部观察。
+    private let store = ChatWebStore.shared
 
     init(initialPage: MusePage = .chat) { _page = State(initialValue: initialPage) }
 
@@ -35,9 +37,9 @@ struct MuseRootView: View {
         ZStack(alignment: .bottomTrailing) {
             MuseTheme.background.ignoresSafeArea()
 
-            // 聊天页常驻；底部留 92pt 给悬浮按钮，网页输入框和发送键不被挡
+            // 聊天页常驻、占满插件区域；宿主底部栏在插件区域之外，
+            // 安全区已避开，不再额外留空白带，网页输入框贴近底部。
             ChatPage(store: store)
-                .padding(.bottom, 92)
                 .opacity(page == .chat ? 1 : 0)
                 .allowsHitTesting(page == .chat)
 
@@ -54,23 +56,22 @@ struct MuseRootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(MuseTheme.background)
-                .transition(.opacity)
             }
 
             if menuOpen {
-                Color.black.opacity(0.08)
+                Color.black.opacity(0.04)
                     .ignoresSafeArea()
                     .onTapGesture { closeMenu() }
                     .transition(.opacity)
             }
 
-            VStack(alignment: .trailing, spacing: 14) {
+            VStack(alignment: .trailing, spacing: 10) {
                 if menuOpen { menuCard }
                 floatingButton
             }
-            // 悬浮按钮抬离底部，给宿主 Tab 栏留净空，永不重叠
-            .padding(.trailing, 18)
-            .padding(.bottom, 26)
+            // 小按钮贴右下角；只压住网页底部图标行最右端，不挡输入框和发送键
+            .padding(.trailing, 12)
+            .padding(.bottom, 12)
 
             if let toast {
                 VStack {
@@ -82,16 +83,15 @@ struct MuseRootView: View {
                         .padding(.vertical, 10)
                         .background(MuseTheme.ink.opacity(0.88))
                         .clipShape(Capsule())
-                        .padding(.bottom, 104)
+                        .padding(.bottom, 68)
                 }
                 .frame(maxWidth: .infinity)
                 .transition(.opacity)
                 .allowsHitTesting(false)
             }
         }
-        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: menuOpen)
-        .animation(.easeInOut(duration: 0.22), value: page)
-        .animation(.easeInOut(duration: 0.25), value: toast)
+        .animation(.easeOut(duration: 0.16), value: menuOpen)
+        .animation(.easeOut(duration: 0.18), value: toast)
     }
 
     private var menuCard: some View {
@@ -101,19 +101,19 @@ struct MuseRootView: View {
                     page = item
                     closeMenu()
                 } label: {
-                    HStack(spacing: 14) {
+                    HStack(spacing: 11) {
                         Image(systemName: item.icon)
-                            .font(.system(size: 20, weight: .semibold))
-                            .frame(width: 26)
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(width: 22)
                         Text(item.title)
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                         Spacer()
                     }
                     .foregroundStyle(page == item ? MuseTheme.accent : MuseTheme.ink)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 13)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
                     .background(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(page == item ? MuseTheme.accentSoft : Color.clear)
                     )
                     .contentShape(Rectangle())
@@ -121,27 +121,29 @@ struct MuseRootView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(8)
-        .frame(width: 196)
-        .background(.ultraThinMaterial)
-        .background(Color.white.opacity(0.72))
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: .black.opacity(0.16), radius: 24, x: 0, y: 10)
-        .transition(.scale(scale: 0.82, anchor: .bottomTrailing).combined(with: .opacity))
+        .padding(6)
+        .frame(width: 168)
+        .background(Color.white.opacity(0.97))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .stroke(Color.black.opacity(0.06), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.12), radius: 10, x: 0, y: 4)
+        .transition(.scale(scale: 0.96, anchor: .bottomTrailing).combined(with: .opacity))
     }
 
     private var floatingButton: some View {
         Button {
             menuOpen.toggle()
         } label: {
-            Image(systemName: menuOpen ? "xmark" : page.icon)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(MuseTheme.accent)
-                .frame(width: 62, height: 62)
-                .background(.ultraThinMaterial)
-                .background(Color.white.opacity(0.8))
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: .black.opacity(0.14), radius: 18, x: 0, y: 8)
+            Image(systemName: menuOpen ? "xmark" : "ellipsis")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(MuseTheme.ink.opacity(0.75))
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.94))
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.black.opacity(0.07), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.12), radius: 6, x: 0, y: 2)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Muse 导航菜单")
