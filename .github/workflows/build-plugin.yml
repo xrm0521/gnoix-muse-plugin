@@ -37,3 +37,8 @@ jobs:
         with:
           name: muse.gnoixplugin
           path: muse.gnoixplugin.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 muse.gnoixplugin.zip --title "Muse plugin v0.1.0" --notes "Gnoix plugin build" || gh release upload v0.1.0 muse.gnoixplugin.zip --clobber
